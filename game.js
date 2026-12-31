@@ -285,10 +285,10 @@ function screwAt() {
   const L = LEVELS[level];
   const { idx, dist } = nearestHole(cursor.x, cursor.y);
 
-  if (idx >= 0 && dist < 5.5) {
+  if (idx >= 0 && dist < 7.5) {
     const [hx, hy] = L.holes[idx];
     filled.push(idx);
-    const pts = 100 + Math.round(Math.max(0, 1 - dist/5.5) * 50);
+    const pts = 100 + Math.round(Math.max(0, 1 - dist/7.5) * 50);
     score += pts;
     ringList[idx].userData.done = true;
     ringList[idx].userData.ring.material.color.setHex(0xffd166);
@@ -318,6 +318,11 @@ function screwAt() {
         playing = true;
       }, 1100);
     }
+  } else if (idx >= 0 && dist < 11) {
+    // «Casi»: no cuesta intento y dice hacia dónde corregir
+    const [hx, hy] = L.holes[idx];
+    tone(440, 0.09, 'sine');
+    setMsg(`¡Casi! a ${dist.toFixed(1)} mm · muévete ${(hx-cursor.x).toFixed(0)} en X, ${(hy-cursor.y).toFixed(0)} en Y`, 'ok');
   } else {
     lives--;
     tone(170, 0.22, 'sawtooth');
@@ -388,7 +393,7 @@ function tick() {
 
   if (ghost && playing) {
     const { idx, dist } = nearestHole(cursor.x, cursor.y);
-    const ok = idx >= 0 && dist < 5.5;
+    const ok = idx >= 0 && dist < 7.5;
     // Imán: el tornillo se alinea solo con el agujero cercano
     let gx = cursor.x, gy = cursor.y;
     if (ok) {
@@ -405,6 +410,7 @@ function tick() {
       }
     });
     guide.visible = ok;
+    if (idx >= 0 && !ok && dist < 11) setMsg(`Casi… ${dist.toFixed(1)} mm, acércate un poco más`);
     if (ok) {
       const [hx,hy] = LEVELS[level].holes[idx];
       guide.position.set((cursor.x+hx)/2, (cursor.y+hy)/2, 18);
