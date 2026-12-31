@@ -375,6 +375,9 @@ if (location.search.includes('autostart')) {
   el('overlay').classList.add('hidden');
   score = 0; lives = 5; playing = true;
 }
+// Solo lectura: permite a pruebas automatizadas proyectar agujeros a pantalla.
+window.__m3 = { camera, LEVELS, nearestHole, hud, get level() { return level; }, get filled() { return filled; } };
+
 loadLevel(0);
 
 const clock = new THREE.Clock();
